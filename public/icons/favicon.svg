@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#060906"/>
+  <path d="M6 40 C 18 30, 40 26, 60 20 L 58 30 C 40 36, 22 42, 8 50 Z" fill="#7ef51b"/>
+  <circle cx="32" cy="27" r="15" fill="#fff" stroke="#060906" stroke-width="2"/>
+  <path d="M32 19.5l5.5 4-2.1 6.5h-6.8l-2.1-6.5z" fill="#060906"/>
+  <path d="M32 12v7.5M37.5 23.5l7-2.5M35.4 30l4.5 6M28.6 30l-4.5 6M26.5 23.5l-7-2.5" stroke="#060906" stroke-width="1.6" fill="none"/>
+  <text x="32" y="58" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="15" fill="#7ef51b" stroke="#060906" stroke-width=".8" letter-spacing="1">P5</text>
+</svg>

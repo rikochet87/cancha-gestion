@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/* Fuentes incluidas en el proyecto (funcionan sin internet) */
+@font-face { font-family: "Inter Variable"; src: url("./fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Anton"; src: url("./fonts/anton.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Permanent Marker"; src: url("./fonts/permanent-marker.woff2") format("woff2"); font-display: swap; }
+
+/* Identidad Peniel Fútbol 5: negro profundo + verde neón + trazo de pincel */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Anton", "Impact", sans-serif;
+  --font-brush: "Permanent Marker", cursive;
+
+  /* Verde neón del flyer */
+  --color-lime-200: #dcffb0;
+  --color-lime-300: #b8ff6b;
+  --color-lime-400: #9dff2e;
+  --color-lime-500: #7ef51b;
+  --color-lime-600: #5fd10a;
+  --color-lime-700: #45a006;
+
+  /* Negros con un toque verdoso (césped de noche) */
+  --color-slate-300: #cfd6cf;
+  --color-slate-400: #9aa59a;
+  --color-slate-500: #6d786d;
+  --color-slate-600: #4a544a;
+  --color-slate-700: #2c352c;
+  --color-slate-800: #1a221a;
+  --color-slate-900: #0e140e;
+  --color-slate-950: #060906;
+}
+
+:root { color-scheme: dark; }
+
+html, body, #root { min-height: 100%; }
+body {
+  @apply bg-slate-950 text-slate-100 antialiased;
+  -webkit-tap-highlight-color: transparent;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 15% -5%, rgba(126, 245, 27, .10), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 100% 0%, rgba(126, 245, 27, .07), transparent 70%);
+  background-attachment: fixed;
+}
+
+h1 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  font-weight: 400;
+}
+
+@utility brush { font-family: var(--font-brush); }
+@utility display { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+
+/* Título con trazo verde de pincel detrás (como el flyer) */
+@utility title-brush {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+  &::before {
+    content: "";
+    position: absolute;
+    left: -.3em; right: -.45em; bottom: .05em; height: .42em;
+    z-index: -1;
+    background: var(--color-lime-500);
+    transform: skew(-14deg) rotate(-1.5deg);
+    clip-path: polygon(2% 18%, 12% 0, 40% 10%, 70% 2%, 98% 12%, 100% 70%, 88% 100%, 55% 88%, 25% 100%, 0 82%);
+    opacity: .85;
+  }
+}
+
+@utility card { @apply bg-slate-900/80 border border-slate-800 rounded-2xl; }
+@utility input {
+  @apply w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-100 placeholder:text-slate-500
+    focus:outline-none focus:ring-2 focus:ring-lime-400/60 focus:border-lime-400;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-bold transition
+    disabled:opacity-50 disabled:pointer-events-none active:scale-[.98];
+}
+@utility btn-primary {
+  @apply btn bg-lime-400 text-black uppercase tracking-wide hover:bg-lime-300 shadow-[0_0_24px_-6px_rgba(126,245,27,.7)];
+}
+@utility btn-secondary { @apply btn bg-slate-800 text-slate-100 hover:bg-slate-700 border border-slate-700; }
+@utility btn-danger { @apply btn bg-rose-600/90 text-white hover:bg-rose-500; }
+@utility btn-ghost { @apply btn px-3 text-slate-300 hover:bg-slate-800; }
+@utility chip { @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium; }
+
+input[type=number]::-webkit-inner-spin-button { opacity: .4; }
