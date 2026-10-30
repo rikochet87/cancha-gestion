@@ -1,6 +1,6 @@
 -- =====================================================================
 --  Gestión de Cancha — Turnos + Stock de buffet
---  Ejecutar completo en Supabase → SQL Editor → New query → Run
+--  Se aplica automáticamente vía integración GitHub de Supabase (o pegar en SQL Editor)
 -- =====================================================================
 
 create extension if not exists btree_gist;
@@ -119,7 +119,7 @@ create index if not exists mov_producto_idx on movimientos_stock (producto_id, f
 
 -- Registrar venta: valida stock, descuenta y deja historial
 create or replace function registrar_venta(p_items jsonb, p_medio_pago text, p_turno_id uuid default null)
-returns uuid language plpgsql as $$
+returns uuid language plpgsql set search_path = public as $$
 declare
   v_venta uuid;
   v_item  jsonb;
@@ -159,7 +159,7 @@ end $$;
 
 -- Anular venta: devuelve el stock
 create or replace function anular_venta(p_venta_id uuid)
-returns void language plpgsql as $$
+returns void language plpgsql set search_path = public as $$
 declare r record;
 begin
   if exists (select 1 from ventas where id = p_venta_id and anulada) then
@@ -175,7 +175,7 @@ end $$;
 
 -- Ingreso de mercadería
 create or replace function ingreso_stock(p_producto_id uuid, p_cantidad int, p_costo numeric default null, p_motivo text default null)
-returns void language plpgsql as $$
+returns void language plpgsql set search_path = public as $$
 begin
   if p_cantidad <= 0 then raise exception 'La cantidad debe ser mayor a 0'; end if;
   update productos
@@ -188,7 +188,7 @@ end $$;
 
 -- Ajuste de inventario (conteo físico)
 create or replace function ajustar_stock(p_producto_id uuid, p_nuevo_stock int, p_motivo text default null)
-returns void language plpgsql as $$
+returns void language plpgsql set search_path = public as $$
 declare v_actual int;
 begin
   select stock into v_actual from productos where id = p_producto_id for update;
