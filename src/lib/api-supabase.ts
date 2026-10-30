@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Api, Configuracion, Movimiento, Producto, Turno, Venta } from './types'
+import type { Api, Configuracion, Movimiento, Perfil, Producto, Turno, Venta } from './types'
 
 export function createSupabaseApi(url: string, key: string): { api: Api; client: SupabaseClient } {
   const sb = createClient(url, key)
@@ -95,6 +95,34 @@ export function createSupabaseApi(url: string, key: string): { api: Api; client:
     async anularVenta(id) {
       ok(await sb.rpc('anular_venta', { p_venta_id: id }))
     },
+
+    async miPerfil() {
+      const { data: s } = await sb.auth.getSession()
+      if (!s.session) return null
+      const r = await sb.from('perfiles').select('*').eq('id', s.session.user.id).maybeSingle()
+      return (r.data as Perfil) ?? null
+    },
+    async listUsuarios() {
+      return ok<Perfil[]>(await sb.from('perfiles').select('*').order('created_at'))
+    },
+    async crearUsuario(u) {
+      await adminUsuarios({ accion: 'crear', ...u })
+    },
+    async actualizarUsuario(id, cambios) {
+      await adminUsuarios({ accion: 'actualizar', id, ...cambios })
+    },
+  }
+
+  async function adminUsuarios(body: Record<string, unknown>) {
+    const { data, error } = await sb.functions.invoke('admin-usuarios', { body })
+    if (error) {
+      // el mensaje real viene en el cuerpo de la respuesta
+      let msg = error.message
+      try { msg = (await (error as any).context.json()).error ?? msg } catch { /* noop */ }
+      if (/Failed to send|FunctionsFetchError/i.test(msg)) msg = 'No se pudo contactar al servidor de usuarios (¿está publicada la función admin-usuarios?)'
+      throw new Error(msg)
+    }
+    if (data?.error) throw new Error(data.error)
   }
   return { api, client: sb }
 }

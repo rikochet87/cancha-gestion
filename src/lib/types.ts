@@ -78,6 +78,16 @@ export interface Movimiento {
   fecha: string
 }
 
+export type Rol = 'admin' | 'empleado'
+
+export interface Perfil {
+  id: string
+  email: string
+  nombre: string
+  rol: Rol
+  activo: boolean
+}
+
 export interface Api {
   modo: 'supabase' | 'demo'
   getConfig(): Promise<Configuracion>
@@ -103,4 +113,9 @@ export interface Api {
   registrarVenta(items: { producto_id: string; cantidad: number }[], medio: MedioPago, turnoId?: string | null): Promise<string>
   listVentas(desdeISO: string, hastaISO: string): Promise<Venta[]>
   anularVenta(id: string): Promise<void>
+
+  miPerfil(): Promise<Perfil | null>
+  listUsuarios(): Promise<Perfil[]>
+  crearUsuario(u: { email: string; password: string; nombre: string; rol: Rol }): Promise<void>
+  actualizarUsuario(id: string, cambios: { nombre?: string; rol?: Rol; activo?: boolean; password?: string }): Promise<void>
 }

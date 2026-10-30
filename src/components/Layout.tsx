@@ -27,7 +27,8 @@ const NAV = [
 ]
 
 export default function Layout() {
-  const { email, logout, demo } = useAuth()
+  const { email, logout, demo, perfil, esAdmin } = useAuth()
+  const nav = NAV.filter((n) => n.to !== '/config' || esAdmin)
   const [nombre, setNombre] = useState('')
   const [online, setOnline] = useState(navigator.onLine)
 
@@ -51,14 +52,15 @@ export default function Layout() {
           <div className="text-[10px] uppercase tracking-[.25em] text-lime-400/80 mt-1.5">Turnos · Buffet</div>
         </div>
         <nav className="flex flex-col gap-1">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.to === '/'} className={link}>
               <Icon d={n.icon} /> {n.label}
             </NavLink>
           ))}
         </nav>
         <div className="mt-auto text-xs text-slate-500 px-2 space-y-2">
-          <div className="truncate">{email}</div>
+          <div className="truncate">{perfil?.nombre || email}</div>
+          {perfil && <div className="text-lime-400/70">{perfil.rol === 'admin' ? 'Administrador' : 'Empleado'}</div>}
           {!demo && <button onClick={logout} className="text-slate-400 hover:text-white">Cerrar sesión</button>}
         </div>
       </aside>
@@ -84,8 +86,8 @@ export default function Layout() {
       </main>
 
       {/* Bottom nav móvil */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 grid grid-cols-6 pb-[env(safe-area-inset-bottom)]">
-        {NAV.map((n) => (
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 grid pb-[env(safe-area-inset-bottom)]" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
+        {nav.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'}
             className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[10px] ${isActive ? 'text-lime-300' : 'text-slate-500'}`}>
             <Icon d={n.icon} className="w-6 h-6" /> {n.label}
