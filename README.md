@@ -24,11 +24,14 @@ Abrí http://localhost:5173. Sin archivo `.env` la app arranca en **modo demo** 
 
 ## Pasar a producción con Supabase
 
-1. Crear un proyecto gratis en https://supabase.com
-2. **SQL Editor → New query**: pegar todo `supabase/schema.sql` y ejecutar (**Run**).
-3. **Authentication → Users → Add user**: crear el usuario del dueño (y uno por empleado). En *Authentication → Sign In / Providers* conviene desactivar "Allow new users to sign up" para que nadie más pueda registrarse.
-4. Copiar `.env.example` como `.env` y completar con **Project Settings → API** (`Project URL` y `anon public key`).
-5. `npm run dev` → ahora pide login y los datos quedan en la nube, sincronizados entre dispositivos.
+La base de datos se gestiona con **migraciones** en `supabase/migrations/`. El proyecto de Supabase está vinculado a este repo (Supabase → Integrations → GitHub), así que **cada migración que llega a `main` se aplica sola**.
+
+1. Para cambiar la base: crear un nuevo archivo `supabase/migrations/AAAAMMDDHHMMSS_descripcion.sql` (nunca editar uno ya aplicado) y mergear a `main`.
+2. **Authentication → Users → Add user**: crear el usuario del dueño (y uno por empleado), con *Auto Confirm User*. En *Authentication → Sign In / Providers* desactivar "Allow new users to sign up".
+3. Copiar `.env.example` como `.env` con **Project Settings → API** (`Project URL` y `anon public key`). El `.env` no se sube al repo.
+4. `npm run dev` → ahora pide login y los datos quedan en la nube.
+
+Sin integración: también se puede pegar el contenido de la migración en **SQL Editor → Run**.
 
 ## Publicar (hosting gratuito)
 
@@ -47,7 +50,7 @@ Luego, desde el celular: abrir la URL en Chrome → menú → **Instalar app** (
 ## Estructura
 
 ```
-supabase/schema.sql      Tablas, funciones atómicas (venta, ingreso, ajuste, anulación) y seguridad
+supabase/migrations/     Tablas, funciones atómicas (venta, ingreso, ajuste, anulación) y seguridad
 src/lib/api-supabase.ts  Acceso a datos en Supabase
 src/lib/api-local.ts     Misma API en modo demo (localStorage)
 src/hooks/useBarcodeScanner.ts   Detección de pistola lectora
