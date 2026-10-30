@@ -1,5 +1,5 @@
 // Modo demo: guarda todo en el navegador (localStorage). Misma lógica que Supabase.
-import type { Api, Cancha, Configuracion, Movimiento, Producto, Turno, Venta } from './types'
+import type { Api, Cancha, Configuracion, Movimiento, Perfil, Producto, Turno, Venta } from './types'
 import { addDays, isoDate, toMin, uid } from './format'
 
 interface DB {
@@ -9,6 +9,7 @@ interface DB {
   productos: Producto[]
   ventas: Venta[]
   movimientos: Movimiento[]
+  usuarios?: Perfil[]
 }
 
 const KEY = 'cancha-demo-v1'
@@ -196,5 +197,31 @@ export function createLocalApi(): Api {
       v.anulada = true
       commit()
     },
+
+    // Usuarios simulados (en modo demo no hay login real)
+    miPerfil: async () => delay(usuarios()[0]),
+    listUsuarios: async () => delay(usuarios()),
+    crearUsuario: async (u) => {
+      if (!u.email || !u.password) throw new Error('Email y contraseña son obligatorios')
+      if (u.password.length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres')
+      if (usuarios().some((x) => x.email === u.email.toLowerCase())) throw new Error('Ya existe un usuario con ese email')
+      usuarios().push({ id: uid(), email: u.email.toLowerCase(), nombre: u.nombre || u.email.split('@')[0], rol: u.rol, activo: true })
+      commit()
+    },
+    actualizarUsuario: async (id, c) => {
+      const u = usuarios().find((x) => x.id === id)!
+      if (id === usuarios()[0].id && (c.rol === 'empleado' || c.activo === false))
+        throw new Error('No podés quitarte el rol de administrador ni desactivarte a vos mismo')
+      if (c.password !== undefined && c.password.length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres')
+      if (c.nombre !== undefined) u.nombre = c.nombre
+      if (c.rol) u.rol = c.rol
+      if (typeof c.activo === 'boolean') u.activo = c.activo
+      commit()
+    },
+  }
+
+  function usuarios() {
+    if (!db.usuarios) db.usuarios = [{ id: uid(), email: 'demo@cancha', nombre: 'Administrador', rol: 'admin', activo: true }]
+    return db.usuarios
   }
 }

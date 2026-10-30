@@ -4,16 +4,21 @@ import { resetDemo } from '../lib/api-local'
 import type { Cancha, Configuracion } from '../lib/types'
 import { $ } from '../lib/format'
 import { Field, Modal, useAction } from '../components/ui'
+import Usuarios from '../components/Usuarios'
+import { useAuth } from '../lib/auth'
+import { Navigate } from 'react-router-dom'
 
 export default function Config() {
   const [cfg, setCfg] = useState<Configuracion | null>(null)
   const [canchas, setCanchas] = useState<Cancha[]>([])
   const [editar, setEditar] = useState<Partial<Cancha> | null>(null)
   const { run, busy } = useAction()
+  const { esAdmin, perfil } = useAuth()
 
   const cargar = () => Promise.all([api.getConfig(), api.listCanchas()]).then(([c, cs]) => { setCfg(c); setCanchas(cs) })
   useEffect(() => { cargar() }, [])
 
+  if (perfil && !esAdmin) return <Navigate to="/" replace />
   if (!cfg) return null
   const set = <K extends keyof Configuracion>(k: K, v: Configuracion[K]) => setCfg({ ...cfg, [k]: v })
 
@@ -56,6 +61,8 @@ export default function Config() {
           ))}
         </ul>
       </section>
+
+      <Usuarios />
 
       {api.modo === 'demo' && (
         <section className="card p-5 space-y-3 border-amber-500/30">
