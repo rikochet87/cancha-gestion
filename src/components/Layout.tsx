@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../lib/auth'
 import { api } from '../lib/api'
 import Brand from './Brand'
+import InstallButton from './InstallButton'
 
 const I = {
   inicio: 'M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10',
@@ -58,7 +59,8 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto text-xs text-slate-500 px-2 space-y-2">
+        <InstallButton className="mt-auto mb-4" />
+        <div className="text-xs text-slate-500 px-2 space-y-2">
           <div className="truncate">{perfil?.nombre || email}</div>
           {perfil && <div className="text-lime-400/70">{perfil.rol === 'admin' ? 'Administrador' : 'Empleado'}</div>}
           {!demo && <button onClick={logout} className="text-slate-400 hover:text-white">Cerrar sesión</button>}
@@ -69,6 +71,7 @@ export default function Layout() {
       <header className="lg:hidden sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center gap-3">
         <img src="/icons/logo.png" className="w-9 h-9 -my-1" alt="Peniel" />
         <Brand nombre={nombre} className="text-lg truncate flex-1" />
+        <InstallButton variant="compact" />
         {!demo && <button onClick={logout} className="text-xs text-slate-400">Salir</button>}
       </header>
 

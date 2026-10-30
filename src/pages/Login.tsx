@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../lib/auth'
 import Brand from '../components/Brand'
+import InstallButton from '../components/InstallButton'
 
 export default function Login() {
   const { login } = useAuth()
@@ -30,6 +31,7 @@ export default function Login() {
         <input className="input" type="password" placeholder="Contraseña" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} required />
         {error && <p className="text-sm text-rose-300">{error}</p>}
         <button className="btn-primary w-full py-3" disabled={busy}>{busy ? 'Ingresando…' : 'Ingresar'}</button>
+        <InstallButton className="!bg-transparent !text-lime-300 border border-lime-400/50 hover:!bg-lime-400/10 !shadow-none" />
       </form>
     </div>
   )
