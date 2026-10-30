@@ -24,14 +24,14 @@ Abrí http://localhost:5173. Sin archivo `.env` la app arranca en **modo demo** 
 
 ## Pasar a producción con Supabase
 
-La base de datos se gestiona con **migraciones** en `supabase/migrations/`. El proyecto de Supabase está vinculado a este repo (Supabase → Integrations → GitHub), así que **cada migración que llega a `main` se aplica sola**.
+La base de datos se gestiona con **migraciones** en `supabase/migrations/`. El proyecto de Supabase **no** está vinculado a este repo (Supabase → Integrations → GitHub sin conectar), así que **las migraciones no se aplican solas al llegar a `main`**: hay que correrlas a mano.
 
-1. Para cambiar la base: crear un nuevo archivo `supabase/migrations/AAAAMMDDHHMMSS_descripcion.sql` (nunca editar uno ya aplicado) y mergear a `main`.
+1. Para cambiar la base: crear un nuevo archivo `supabase/migrations/AAAAMMDDHHMMSS_descripcion.sql` (nunca editar uno ya aplicado), mergearlo a `main` y **pegar su contenido en Supabase → SQL Editor → Run**. Escribir las migraciones de forma que se puedan correr más de una vez sin error (`if not exists`, `drop ... if exists`).
 2. **Authentication → Users → Add user**: crear el usuario del dueño (y uno por empleado), con *Auto Confirm User*. En *Authentication → Sign In / Providers* desactivar "Allow new users to sign up".
 3. Copiar `.env.example` como `.env` con **Project Settings → API** (`Project URL` y `anon public key`). El `.env` no se sube al repo.
 4. `npm run dev` → ahora pide login y los datos quedan en la nube.
 
-Sin integración: también se puede pegar el contenido de la migración en **SQL Editor → Run**.
+Para que se apliquen solas al mergear a `main`, conectar el repo en **Supabase → Settings → Integrations → GitHub** (revisar antes que las migraciones existentes se puedan re-ejecutar sin problemas).
 
 ## Publicar (hosting gratuito)
 
