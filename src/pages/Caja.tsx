@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../lib/api'
+import { useEnVivo } from '../lib/envivo'
 import type { Cancha, Producto, Turno, Venta } from '../lib/types'
 import { $, addDays, cobradoTurno, fechaCorta, horaDeISO, isoDate, MEDIOS, medioLabel, rangoDiaISO } from '../lib/format'
 import { Empty, Modal, Stat, useAction } from '../components/ui'
@@ -20,6 +21,7 @@ export default function Caja() {
     setVentas(v); setTurnos(t); setCanchas(c); setProductos(p)
   }, [desde, hasta])
   useEffect(() => { cargar() }, [cargar])
+  useEnVivo(['ventas', 'turnos', 'canchas', 'productos'], cargar)
 
   const rango = (d: number, h = 0) => { setDesde(addDays(hoy, d)); setHasta(addDays(hoy, h)) }
   const inicioMes = hoy.slice(0, 8) + '01'

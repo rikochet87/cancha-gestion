@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
+import { useEnVivo } from '../lib/envivo'
 import type { Cancha, Producto, Turno, Venta } from '../lib/types'
 import { $, cobradoTurno, ESTADOS, fechaLarga, isoDate, rangoDiaISO, toMin } from '../lib/format'
 import { Empty, Stat } from '../components/ui'
@@ -12,11 +13,13 @@ export default function Inicio() {
   const [ventas, setVentas] = useState<Venta[]>([])
   const [productos, setProductos] = useState<Producto[]>([])
 
-  useEffect(() => {
+  const cargar = useCallback(() => {
     const [a, b] = rangoDiaISO(hoy)
-    Promise.all([api.listTurnos(hoy, hoy), api.listCanchas(), api.listVentas(a, b), api.listProductos()])
+    return Promise.all([api.listTurnos(hoy, hoy), api.listCanchas(), api.listVentas(a, b), api.listProductos()])
       .then(([t, c, v, p]) => { setTurnos(t); setCanchas(c); setVentas(v); setProductos(p) })
   }, [hoy])
+  useEffect(() => { cargar() }, [cargar])
+  useEnVivo(['turnos', 'ventas', 'productos', 'canchas'], cargar)
 
   const activos = turnos.filter((t) => t.estado !== 'cancelado')
   const cobradoTurnos = turnos.reduce((s, t) => s + cobradoTurno(t), 0)

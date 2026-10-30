@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
+import { useEnVivo } from '../lib/envivo'
 import type { Movimiento, Producto, ProductoInput } from '../lib/types'
 import { $ } from '../lib/format'
 import { beep, useBarcodeScanner } from '../hooks/useBarcodeScanner'
@@ -20,6 +21,7 @@ export default function Stock() {
 
   const cargar = useCallback(() => api.listProductos().then(setProductos), [])
   useEffect(() => { cargar() }, [cargar])
+  useEnVivo(['productos', 'movimientos_stock'], cargar)
 
   // Escanear en la lista de stock: abre el producto o propone crearlo
   const onScan = useCallback((codigo: string) => {

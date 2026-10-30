@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../lib/api'
+import { useEnVivo } from '../lib/envivo'
 import type { Cancha, Configuracion, EstadoTurno, MedioPago, Turno, TurnoInput } from '../lib/types'
 import { $, addDays, cobradoTurno, ESTADOS, fechaLarga, hhmm, isoDate, MEDIOS, toMin, uid } from '../lib/format'
 import { Empty, Field, Modal, useAction } from '../components/ui'
@@ -18,6 +19,7 @@ export default function Turnos() {
     setCfg(c); setCanchas(cs.filter((x) => x.activa)); setTurnos(ts)
   }, [fecha])
   useEffect(() => { cargar() }, [cargar])
+  useEnVivo(['turnos', 'canchas', 'configuracion'], cargar)
 
   const slots = useMemo(() => {
     if (!cfg) return []

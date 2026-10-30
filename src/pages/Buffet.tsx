@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
+import { useEnVivo } from '../lib/envivo'
 import type { Cancha, MedioPago, Producto, Turno } from '../lib/types'
 import { $, isoDate, MEDIOS } from '../lib/format'
 import { beep, useBarcodeScanner } from '../hooks/useBarcodeScanner'
@@ -32,6 +33,7 @@ export default function Buffet() {
     setProductos(p.filter((x) => x.activo)); setTurnos(t.filter((x) => x.estado !== 'cancelado')); setCanchas(c)
   }, [])
   useEffect(() => { cargar() }, [cargar])
+  useEnVivo(['productos', 'turnos', 'canchas'], cargar)
 
   const enCarrito = (id: string) => carrito.find((l) => l.producto.id === id)?.cantidad ?? 0
 
