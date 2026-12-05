@@ -143,9 +143,10 @@ export function createLocalApi(): Api {
     },
     deleteProducto: async (id) => {
       const usado = db.ventas.some((v) => v.items.some((i) => i.producto_id === id))
-      if (usado) prod(id).activo = false
+      if (usado) { const p = prod(id); p.activo = false; p.stock = 0 }
       else { db.productos = db.productos.filter((p) => p.id !== id); db.movimientos = db.movimientos.filter((m) => m.producto_id !== id) }
       commit()
+      return usado ? 'desactivado' : 'eliminado'
     },
     ingresoStock: async (id, cant, costo, motivo) => {
       if (cant <= 0) throw new Error('La cantidad debe ser mayor a 0')

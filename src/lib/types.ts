@@ -105,7 +105,8 @@ export interface Api {
 
   listProductos(): Promise<Producto[]>
   saveProducto(p: ProductoInput): Promise<Producto>
-  deleteProducto(id: string): Promise<void>
+  /** Elimina el producto. Si ya tiene ventas registradas no se puede borrar: se desactiva. */
+  deleteProducto(id: string): Promise<'eliminado' | 'desactivado'>
   ingresoStock(productoId: string, cantidad: number, costo?: number | null, motivo?: string): Promise<void>
   ajustarStock(productoId: string, nuevoStock: number, motivo?: string): Promise<void>
   listMovimientos(productoId: string): Promise<Movimiento[]>
