@@ -6,6 +6,7 @@ import { $ } from '../lib/format'
 import { beep, useBarcodeScanner } from '../hooks/useBarcodeScanner'
 import CameraScanner from '../components/Camera'
 import { Empty, Field, Modal, Stat, useAction, useToast } from '../components/ui'
+import { useAuth } from '../lib/auth'
 
 type Filtro = 'todos' | 'bajo' | 'inactivos'
 
@@ -16,6 +17,8 @@ export default function Stock() {
   const [editar, setEditar] = useState<Partial<Producto> | null>(null)
   const [ajuste, setAjuste] = useState<Producto | null>(null)
   const [historial, setHistorial] = useState<Producto | null>(null)
+  const [eliminar, setEliminar] = useState<Producto | null>(null)
+  const { esAdmin } = useAuth()
   const [ingreso, setIngreso] = useState(false)
   const [camara, setCamara] = useState(false)
 
@@ -29,7 +32,7 @@ export default function Stock() {
     beep(!!p)
     setEditar(p ?? { codigo_barras: codigo })
   }, [productos])
-  useBarcodeScanner(onScan, !editar && !ajuste && !ingreso && !camara && !historial)
+  useBarcodeScanner(onScan, !editar && !ajuste && !ingreso && !camara && !historial && !eliminar)
 
   const filtrados = productos.filter((p) => {
     if (filtro === 'inactivos' ? p.activo : !p.activo) return false
@@ -110,9 +113,20 @@ export default function Stock() {
                     <span className={`tabular-nums font-bold ${p.stock <= 0 ? 'text-rose-300' : p.stock <= p.stock_minimo ? 'text-amber-300' : ''}`}>{p.stock}</span>
                     <div className="text-[10px] text-slate-500">mín {p.stock_minimo}</div>
                   </td>
-                  <td className="p-3 text-right whitespace-nowrap">
-                    <button className="btn-ghost text-xs py-1.5" onClick={() => setAjuste(p)}>Ajustar</button>
-                    <button className="btn-ghost text-xs py-1.5" onClick={() => setHistorial(p)}>Historial</button>
+                  <td className="p-2 sm:p-3 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-0.5">
+                      <button className="btn-ghost text-xs px-2 py-1.5" onClick={() => setAjuste(p)} title="Ajustar stock" aria-label={`Ajustar stock de ${p.nombre}`}>
+                        <Ico d={ICONOS.ajustar} /><span className="hidden md:inline">Ajustar</span>
+                      </button>
+                      <button className="btn-ghost text-xs px-2 py-1.5" onClick={() => setHistorial(p)} title="Historial" aria-label={`Historial de ${p.nombre}`}>
+                        <Ico d={ICONOS.historial} /><span className="hidden md:inline">Historial</span>
+                      </button>
+                      {esAdmin && (
+                        <button className="btn-ghost text-xs px-2 py-1.5 text-rose-300 hover:bg-rose-500/15" onClick={() => setEliminar(p)} title="Eliminar producto" aria-label={`Eliminar ${p.nombre}`}>
+                          <Ico d={ICONOS.eliminar} /><span className="hidden md:inline">Eliminar</span>
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -124,6 +138,7 @@ export default function Stock() {
       {editar && <ProductoModal inicial={editar} onClose={() => setEditar(null)} onSaved={() => { setEditar(null); cargar() }} />}
       {ajuste && <AjusteModal producto={ajuste} onClose={() => setAjuste(null)} onSaved={() => { setAjuste(null); cargar() }} />}
       {historial && <HistorialModal producto={historial} onClose={() => setHistorial(null)} />}
+      {eliminar && <EliminarModal producto={eliminar} onClose={() => setEliminar(null)} onDone={() => { setEliminar(null); cargar() }} />}
       {ingreso && <IngresoModal productos={productos} onClose={() => { setIngreso(false); cargar() }} />}
       {camara && <CameraScanner onDetect={onScan} onClose={() => setCamara(false)} />}
     </div>
@@ -140,6 +155,8 @@ export function ProductoModal({ inicial, onClose, onSaved, titulo }: {
     ...inicial,
   })
   const [camara, setCamara] = useState(false)
+  const [confirmarBorrado, setConfirmarBorrado] = useState(false)
+  const { esAdmin } = useAuth()
   const { run, busy } = useAction()
   const set = <K extends keyof ProductoInput>(k: K, v: ProductoInput[K]) => setP((x) => ({ ...x, [k]: v }))
   const margen = p.precio_venta && p.costo ? Math.round((p.precio_venta - p.costo) / p.costo * 100) : null
@@ -182,13 +199,64 @@ export function ProductoModal({ inicial, onClose, onSaved, titulo }: {
         )}
         <div className="flex gap-2 pt-2">
           <button className="btn-primary flex-1" disabled={busy}>Guardar</button>
-          {editando && (
-            <button type="button" className="btn-danger" disabled={busy} onClick={() => confirm('¿Eliminar el producto? Si tiene ventas, se desactiva.') &&
-              run(() => api.deleteProducto(inicial.id!), 'Producto eliminado').then((ok) => ok && onSaved(inicial as Producto))}>Eliminar</button>
+          {editando && esAdmin && (
+            <button type="button" className="btn-danger" disabled={busy} onClick={() => setConfirmarBorrado(true)}>Eliminar</button>
           )}
         </div>
       </form>
       {camara && <CameraScanner onDetect={(c) => set('codigo_barras', c)} onClose={() => setCamara(false)} />}
+      {confirmarBorrado && <EliminarModal producto={inicial as Producto} onClose={() => setConfirmarBorrado(false)} onDone={() => onSaved(inicial as Producto)} />}
+    </Modal>
+  )
+}
+
+// ------------------------------------------------------------------
+const ICONOS = {
+  ajustar: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',
+  historial: 'M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8M3 3v5h5M12 7v5l3 2',
+  eliminar: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6',
+}
+function Ico({ d }: { d: string }) {
+  return <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+}
+
+/** Confirmación para eliminar un producto (p. ej. uno cargado por error o de prueba) */
+function EliminarModal({ producto, onClose, onDone }: { producto: Producto; onClose: () => void; onDone: () => void }) {
+  const { busy, run } = useAction()
+  const toast = useToast()
+
+  async function confirmar() {
+    let resultado: 'eliminado' | 'desactivado' = 'eliminado'
+    const ok = await run(async () => { resultado = await api.deleteProducto(producto.id) })
+    if (!ok) return
+    toast(resultado === 'eliminado'
+      ? `"${producto.nombre}" eliminado`
+      : `"${producto.nombre}" tiene ventas registradas: se desactivó y su stock quedó en 0`)
+    onDone()
+  }
+
+  return (
+    <Modal open onClose={onClose} title="Eliminar producto">
+      <div className="space-y-4">
+        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4">
+          <div className="font-semibold">{producto.nombre}</div>
+          <div className="text-sm text-slate-400 mt-0.5">
+            {producto.categoria} · Stock actual: <b className="text-slate-200">{producto.stock}</b>
+            {producto.codigo_barras ? <> · <span className="font-mono">{producto.codigo_barras}</span></> : null}
+          </div>
+        </div>
+        <p className="text-sm text-slate-300">
+          Se borra el producto y su historial de stock. Usalo para productos cargados por error o de prueba.
+        </p>
+        <p className="text-xs text-slate-500">
+          Si el producto ya tiene ventas registradas no se puede borrar, porque la caja perdería ese registro:
+          en ese caso se <b>desactiva</b>, su stock queda en 0 y deja de aparecer en el buffet (lo ves en el filtro "Inactivos").
+        </p>
+        <div className="flex gap-2 pt-1">
+          <button className="btn-secondary flex-1" onClick={onClose} disabled={busy}>Cancelar</button>
+          <button className="btn-danger flex-1" onClick={confirmar} disabled={busy}>{busy ? 'Eliminando…' : 'Eliminar'}</button>
+        </div>
+      </div>
     </Modal>
   )
 }

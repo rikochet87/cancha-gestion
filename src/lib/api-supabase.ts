@@ -67,9 +67,15 @@ export function createSupabaseApi(url: string, key: string): { api: Api; client:
       return nuevo
     },
     async deleteProducto(id) {
-      // Si tiene ventas no se puede borrar: se desactiva
-      const r = await sb.from('productos').delete().eq('id', id)
-      if (r.error) ok(await sb.from('productos').update({ activo: false }).eq('id', id))
+      // Si tiene ventas no se puede borrar (las ventas lo referencian): se desactiva
+      const r = await sb.from('productos').delete().eq('id', id).select('id')
+      if (r.error) {
+        if (r.error.code !== '23503') throw new Error(traducir(r.error.message))
+        ok(await sb.from('productos').update({ activo: false, stock: 0 }).eq('id', id))
+        return 'desactivado'
+      }
+      if (!r.data?.length) throw new Error('No se pudo eliminar el producto (¿tenés permisos de administrador?)')
+      return 'eliminado'
     },
     async ingresoStock(producto_id, cantidad, costo, motivo) {
       ok(await sb.rpc('ingreso_stock', { p_producto_id: producto_id, p_cantidad: cantidad, p_costo: costo ?? null, p_motivo: motivo ?? null }))
